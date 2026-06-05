@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple, fast, and secure GridFS-powered file uploader dashboard. Upload, retrieve, and delete files with ease.">
+  <title>SyntecxHub | Secure File Uploader</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Vanilla CSS Style -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <h1>SyntecxHub <span>File Uploader</span></h1>
+      </div>
+      <p class="subtitle">Securely upload, retrieve, and manage your files powered by MongoDB GridFS.</p>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="app-content">
+      <!-- Upload Card -->
+      <section class="card upload-card">
+        <h2>Upload File</h2>
+        <div id="dropzone" class="dropzone">
+          <input type="file" id="fileInput" name="file" style="display: none;">
+          <div class="dropzone-prompt">
+            <svg class="upload-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v16M5 9l7-7 7 7M20 20H4"/></svg>
+            <p class="prompt-main">Drag & drop your file here</p>
+            <p class="prompt-sub">or <span class="browse-link">browse your files</span></p>
+            <p class="limit-badge" id="max-size-badge">Max file size: 50MB</p>
+          </div>
+        </div>
+
+        <!-- Selected File Status -->
+        <div id="selectedFileContainer" class="selected-file-container" style="display: none;">
+          <div class="file-details">
+            <svg class="file-icon-generic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="file-info">
+              <span id="selectedFileName" class="file-name-text">filename.ext</span>
+              <span id="selectedFileSize" class="file-size-text">0 KB</span>
+            </div>
+          </div>
+          <button id="uploadBtn" class="btn btn-primary">
+            Upload File
+          </button>
+          <button id="cancelSelectBtn" class="btn btn-icon-only" title="Cancel selection">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Upload Progress Indicator -->
+        <div id="progressContainer" class="progress-container" style="display: none;">
+          <div class="progress-header">
+            <span class="progress-status">Uploading...</span>
+            <span id="progressPercent" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressBar" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Files List Card -->
+      <section class="card files-card">
+        <div class="files-header">
+          <h2>Stored Files</h2>
+          <button id="refreshBtn" class="btn btn-secondary btn-icon-text">
+            <svg class="refresh-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh List
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+          <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+          <p class="empty-title">No files uploaded yet</p>
+          <p class="empty-desc">Use the upload box on the left to securely save your first file in MongoDB GridFS.</p>
+        </div>
+
+        <!-- Files List Grid/Table -->
+        <div id="filesTableWrapper" class="files-table-wrapper" style="display: none;">
+          <table class="files-table">
+            <thead>
+              <tr>
+                <th>File Name</th>
+                <th>Size</th>
+                <th>Upload Date</th>
+                <th>Type</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filesList">
+              <!-- Dynamically populated files will go here -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Client Script -->
+  <script src="app.js"></script>
+</body>
+</html>
